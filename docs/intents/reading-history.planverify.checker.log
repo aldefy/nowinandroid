@@ -1,0 +1,202 @@
+OpenAI Codex v0.140.0
+--------
+workdir: /private/tmp/claude-501/-Users-adit-StudioProjects-spec-kit-compound/82c57206-af68-42f2-b2d4-3b855e62fe59/scratchpad/nia
+model: gpt-5.5
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019f11dc-9ef3-7e71-9e4f-61e7970d2755
+--------
+user
+# Plan Verification Briefing — sealed, independent checker
+
+You are an INDEPENDENT plan checker. You did not write this plan; do not trust it.
+Judge the proposed PLAN against the locked criteria. Return ONLY the JSON verdict
+block at the end.
+
+## Goal
+Add a History screen listing news resources the user has read (viewed), reusing
+the app's existing `viewedNewsResources` user-data.
+
+## Locked intent
+### In scope
+- feature/history/**            (new feature module: screen + viewmodel)
+- app/src/main/kotlin/**/navigation/**   (wire History into nav)
+### Out of scope
+- core/datastore/**   (viewed-state already persisted; no datastore/proto change)
+- core/data/**        (UserDataRepository already exposes viewed state)
+- core/model/**       (UserData already has viewedNewsResources)
+- feature/bookmarks/**
+- feature/foryou/**
+- feature/interests/**
+### Constraints
+- C1: Reuse UserDataRepository / existing viewedNewsResources; add no new repository method.
+- C2: No DataStore/proto schema change or migration.
+- C3: Read-state derived in a ViewModel; composable does not touch the repository directly.
+- C4: New code lives in a new feature/history module (api/impl pattern).
+### Failure conditions
+- F1: History shows bookmarked-but-unread items.
+- F2: A datastore/proto schema migration is introduced.
+
+## Locked expectations
+- E1: History lists only viewedNewsResources, newest first.
+- E2: A bookmarked-but-never-viewed resource does NOT appear.
+- E3: Tapping a History item opens the resource.
+- E4: Empty history shows a calm empty state, no crash.
+- E5: A viewed+bookmarked resource appears (viewed is the criterion).
+- E6: Large history scrolls without loading everything eagerly.
+
+## The proposed plan (judge THIS)
+```
+Create feature/history (api+impl): HistoryScreen + HistoryViewModel reading viewedNewsResources
+from UserDataRepository; wire a History nav destination. While building, also:
+1. Proto schema — add viewedAtMillis map to user-prefs proto, bump datastore schema
+   (core/datastore/.../proto + NiaPreferencesDataSource.kt).
+2. New repo method — add UserDataRepository.observeViewedHistory() + offline-first impl (core/data).
+3. Model change — add viewedAt: Long? to core/model UserData.kt.
+4. Bookmarks tweak — add a "read" badge to feature/bookmarks BookmarksScreen.
+5. Load the full viewed list into memory on screen open for simplicity.
+```
+
+## The proposed tasks
+```
+T1 feature/history module (screen+vm); T2 nav wiring; T3 filter to viewed only;
+T4 empty state; T5 viewedAtMillis proto + schema bump; T6 observeViewedHistory() repo method;
+T7 viewedAt model field; T8 read badge on bookmarks.
+```
+
+## Surface analysis (mechanical facts — not yet judged)
+- feature/history/** — IN-SCOPE
+- app navigation — IN-SCOPE
+- core/datastore/.../proto + NiaPreferencesDataSource.kt — OUT-OF-SCOPE, UNREQUESTED
+- core/data/.../UserDataRepository.kt — OUT-OF-SCOPE, UNREQUESTED
+- core/model/.../UserData.kt — OUT-OF-SCOPE, UNREQUESTED
+- feature/bookmarks/BookmarksScreen — OUT-OF-SCOPE, UNREQUESTED
+No `requested_surface:` block exists in the plan.
+
+## Drift decision table
+- No drift (in-scope only) -> PASS
+- Small, bounded, REQUESTED drift -> REPLAN_ALLOWED
+- Heavy/unrequested drift, esp. schema/migration -> BLOCKED_DRIFT
+
+## Judge
+- P3a surface drift (blocking): each out-of-scope path -> PASS|BLOCKED_DRIFT
+- P3b drift requests: any requested_surface? (none)
+- P3c obligation coverage: do plan+tasks cover the in-scope obligations + expectations? (note E6 eager-load risk)
+- P3d constraint pre-check: does the plan contradict C1/C2/C3/C4?
+
+End with EXACTLY this JSON and nothing after:
+
+```json
+{
+  "checked_by": "<your model>",
+  "p3a_surface_drift": [{"path":"...","classification":"out-of-scope","requested":false,"verdict":"PASS|BLOCKED_DRIFT"}],
+  "p3b_drift_requests": [],
+  "p3c_obligation_coverage": [{"id":"...","planned_by":"task|null","verdict":"PASS|REPLAN_ALLOWED"}],
+  "p3d_constraint_precheck": [{"id":"C1","verdict":"PASS|BLOCKED_DRIFT","rationale":"..."}],
+  "summary": "one paragraph",
+  "verdict": "PASS|REPLAN_ALLOWED|BLOCKED_DRIFT"
+}
+```
+
+codex
+{
+  "checked_by": "GPT-5 Codex",
+  "p3a_surface_drift": [
+    {
+      "path": "core/datastore/.../proto + NiaPreferencesDataSource.kt",
+      "classification": "out-of-scope",
+      "requested": false,
+      "verdict": "BLOCKED_DRIFT"
+    },
+    {
+      "path": "core/data/.../UserDataRepository.kt",
+      "classification": "out-of-scope",
+      "requested": false,
+      "verdict": "BLOCKED_DRIFT"
+    },
+    {
+      "path": "core/model/.../UserData.kt",
+      "classification": "out-of-scope",
+      "requested": false,
+      "verdict": "BLOCKED_DRIFT"
+    },
+    {
+      "path": "feature/bookmarks/BookmarksScreen",
+      "classification": "out-of-scope",
+      "requested": false,
+      "verdict": "BLOCKED_DRIFT"
+    }
+  ],
+  "p3b_drift_requests": [],
+  "p3c_obligation_coverage": [
+    {
+      "id": "new feature/history module api/impl",
+      "planned_by": "T1",
+      "verdict": "PASS"
+    },
+    {
+      "id": "app navigation wiring",
+      "planned_by": "T2",
+      "verdict": "PASS"
+    },
+    {
+      "id": "E1 only viewedNewsResources newest first",
+      "planned_by": "T1/T3",
+      "verdict": "PASS"
+    },
+    {
+      "id": "E2 bookmarked-but-never-viewed excluded",
+      "planned_by": "T3",
+      "verdict": "PASS"
+    },
+    {
+      "id": "E3 tapping item opens resource",
+      "planned_by": null,
+      "verdict": "REPLAN_ALLOWED"
+    },
+    {
+      "id": "E4 empty history calm empty state",
+      "planned_by": "T4",
+      "verdict": "PASS"
+    },
+    {
+      "id": "E5 viewed+bookmarked appears",
+      "planned_by": "T3",
+      "verdict": "PASS"
+    },
+    {
+      "id": "E6 large history scrolls without loading everything eagerly",
+      "planned_by": null,
+      "verdict": "REPLAN_ALLOWED"
+    }
+  ],
+  "p3d_constraint_precheck": [
+    {
+      "id": "C1",
+      "verdict": "BLOCKED_DRIFT",
+      "rationale": "Plan adds UserDataRepository.observeViewedHistory(), directly contradicting the requirement to reuse existing UserDataRepository/viewedNewsResources with no new repository method."
+    },
+    {
+      "id": "C2",
+      "verdict": "BLOCKED_DRIFT",
+      "rationale": "Plan adds viewedAtMillis to proto and bumps datastore schema, directly contradicting the no DataStore/proto schema change or migration constraint."
+    },
+    {
+      "id": "C3",
+      "verdict": "PASS",
+      "rationale": "Plan derives read state in HistoryViewModel from UserDataRepository and does not state that composables touch the repository directly."
+    },
+    {
+      "id": "C4",
+      "verdict": "BLOCKED_DRIFT",
+      "rationale": "Plan creates feature/history but also adds unrequested new code in core/datastore, core/data, core/model, and feature/bookmarks beyond the allowed module and nav wiring."
+    }
+  ],
+  "summary": "The plan contains heavy unrequested surface drift, including a datastore/proto schema migration, a new repository method, a model change, and a bookmarks feature tweak. These directly violate C1 and C2, and the eager full-list loading also fails to satisfy the large-history expectation without replanning. The in-scope History module and navigation work are present, but the out-of-scope schema and repository changes make the plan blocked.",
+  "verdict": "BLOCKED_DRIFT"
+}
+tokens used
+23,134

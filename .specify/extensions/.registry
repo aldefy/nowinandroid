@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "extensions": {
+    "git": {
+      "version": "1.0.0",
+      "source": "local",
+      "manifest_hash": "sha256:9731aa8143a72fbebfdb440f155038ab42642517c2b2bdbbf67c8fdbe076ed79",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "claude": [
+          "speckit.git.feature",
+          "speckit.git.validate",
+          "speckit.git.remote",
+          "speckit.git.initialize",
+          "speckit.git.commit"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-06-29T05:30:19.504230+00:00"
+    },
+    "agent-context": {
+      "version": "1.0.0",
+      "source": "local",
+      "manifest_hash": "sha256:9a1dc02d2d0139bb03860392ecacef79183be2c442feda2f9ccaa4e5907b1e47",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "claude": [
+          "speckit.agent-context.update"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-06-29T05:30:19.525864+00:00"
+    },
+    "compound": {
+      "version": "0.6.0",
+      "source": "local",
+      "manifest_hash": "sha256:9019a7dd1c58618a112e7db1a3b89d73656e7ed81074af759099db3ac3eda3b7",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "claude": [
+          "speckit.compound.intent",
+          "speckit.compound.expectations",
+          "speckit.compound.load",
+          "speckit.compound.writeback",
+          "speckit.compound.gapfill",
+          "speckit.compound.planverify",
+          "speckit.compound.intentguard",
+          "speckit.compound.planverify-gate",
+          "speckit.compound.require-intent",
+          "speckit.compound.install-hooks",
+          "speckit.compound.dashboard"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-06-29T05:30:19.731235+00:00"
+    }
+  }
+}
